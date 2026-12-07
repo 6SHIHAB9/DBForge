@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DBForge
 
-## Getting Started
+DBForge is a lightweight, self-hosted-style PostgreSQL database management and custom SQL-to-REST API platform built with Next.js (App Router), TypeScript, Tailwind CSS, Drizzle ORM, and Neon PostgreSQL.
 
-First, run the development server:
+## Architecture Overview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Frontend**: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, Lucide Icons, dark developer-first dashboard.
+- **Backend**: Next.js Route Handlers (`nodejs` runtime for PostgreSQL & crypto operations) + Next.js `proxy.ts` for route protection.
+- **Internal Metadata Database**: Neon PostgreSQL via `@neondatabase/serverless` + Drizzle ORM (`users`, `projects`, `database_connections`, `api_definitions`, `api_keys`, `api_execution_logs`, `query_history`, `activity_logs`).
+- **Security**:
+  - `scrypt` password hashing with per-user salts and constant-time comparison (`node:crypto`).
+  - Stateless HS256 JWT sessions (`jose`) stored in HTTP-only, `SameSite=Lax` cookies (`Secure` in production).
+  - AES-256-GCM encryption (`ENCRYPTION_KEY`) for stored database connection credentials.
+  - SHA-256 hashed API keys.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `.env.example` to `.env.local` and fill in your credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+   - `DATABASE_URL`: Your Neon PostgreSQL connection string (`?sslmode=require`)
+   - `AUTH_SECRET`: `openssl rand -base64 32`
+   - `ENCRYPTION_KEY`: `openssl rand -hex 32`
+   - `APP_URL`: `http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Push the Drizzle schema to Neon PostgreSQL:
+   ```bash
+   npx drizzle-kit push
+   ```
+   Or apply the generated SQL migration in `drizzle/`.
 
-## Learn More
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+## Vercel Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a Neon PostgreSQL database and copy the pooled connection string.
+2. Push this repository to GitHub and import it in Vercel.
+3. Configure environment variables in Vercel (`DATABASE_URL`, `AUTH_SECRET`, `ENCRYPTION_KEY`, `APP_URL`).
+4. Run `npx drizzle-kit push` against your production `DATABASE_URL`.
+5. Deploy.
