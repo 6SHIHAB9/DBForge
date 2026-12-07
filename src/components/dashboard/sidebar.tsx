@@ -3,31 +3,36 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   Database,
+  KeyRound,
   LayoutDashboard,
-  Terminal,
-  Webhook,
-  Play,
   Settings,
+  Terminal,
+  Users,
+  Webhook,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { label: "Overview", href: "/", icon: LayoutDashboard },
-  { label: "Databases", href: "/databases", icon: Database },
+  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Projects", href: "/databases", icon: Database },
   { label: "SQL Editor", href: "/sql-editor", icon: Terminal },
   { label: "API Builder", href: "/api-builder", icon: Webhook },
-  { label: "API Playground", href: "/api-playground", icon: Play },
+  { label: "API Keys", href: "/api-keys", icon: KeyRound },
+  { label: "Execution Logs", href: "/logs", icon: Activity },
   { label: "Settings", href: "/settings", icon: Settings },
 ] as const;
 
 export function Sidebar({
   open,
   onClose,
+  isAdmin = false,
 }: {
   open: boolean;
   onClose: () => void;
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname();
 
@@ -58,7 +63,7 @@ export function Sidebar({
 
       <nav className="flex-1 space-y-1 p-3 overflow-y-auto">
         <div className="px-2.5 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
-          Platform
+          Workspace
         </div>
         {NAV_ITEMS.map((item) => {
           const isActive =
@@ -87,6 +92,33 @@ export function Sidebar({
             </Link>
           );
         })}
+
+        {isAdmin && (
+          <>
+            <div className="px-2.5 pt-4 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+              Administration
+            </div>
+            <Link
+              href="/users"
+              prefetch={false}
+              onClick={onClose}
+              className={cn(
+                "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                pathname.startsWith("/users")
+                  ? "bg-zinc-900 text-zinc-100 font-medium border border-zinc-800/90"
+                  : "text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200 border border-transparent"
+              )}
+            >
+              <Users
+                className={cn(
+                  "h-4 w-4 shrink-0",
+                  pathname.startsWith("/users") ? "text-emerald-400" : "text-zinc-500"
+                )}
+              />
+              <span>User Management</span>
+            </Link>
+          </>
+        )}
       </nav>
 
       <div className="border-t border-zinc-800/80 p-3">
@@ -95,7 +127,7 @@ export function Sidebar({
             <span className="text-[11px] font-medium text-zinc-300">Neon PostgreSQL</span>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           </div>
-          <p className="text-[11px] text-zinc-500 mt-0.5 font-mono">Serverless Runtime</p>
+          <p className="text-[11px] text-zinc-500 mt-0.5 font-mono">Shared Workspace</p>
         </div>
       </div>
     </div>

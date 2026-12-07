@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
+import { eq } from "drizzle-orm";
 import { SignJWT, jwtVerify } from "jose";
+import { getDb, isDatabaseConfigured } from "@/db";
+import { users } from "@/db/schema";
 
 export const SESSION_COOKIE_NAME = "dbforge_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -8,6 +11,16 @@ export interface SessionPayload {
   userId: string;
   email: string;
   name: string;
+  isAdmin?: boolean;
+}
+
+export function getAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+}
+
+export function isAdminEmail(email: string): boolean {
+  const adminEmail = getAdminEmail();
+  return Boolean(adminEmail && email.trim().toLowerCase() === adminEmail);
 }
 
 function getAuthSecret(): Uint8Array {
@@ -51,11 +64,52 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   }
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
+export async function getSession(): Promise<(SessionPayload & { isAdmin: boolean }) | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifySessionToken(token);
+
+  const decoded = await verifySessionToken(token);
+  if (!decoded) return null;
+
+  if (!isDatabaseConfigured()) {
+    return null;
+  }
+
+  try {
+    const db = getDb();
+    const [user] = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        isActive: users.isActive,
+      })
+      .from(users)
+      .where(eq(users.id, decoded.userId))
+      .limit(1);
+
+    if (!user || !user.isActive) {
+      return null;
+    }
+
+    return {
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      isAdmin: isAdminEmail(user.email),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function requireAdmin(): Promise<(SessionPayload & { isAdmin: true }) | null> {
+  const session = await getSession();
+  if (!session || !session.isAdmin) {
+    return null;
+  }
+  return { ...session, isAdmin: true };
 }
 
 export function getSessionCookieOptions() {

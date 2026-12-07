@@ -93,7 +93,6 @@ export async function GET() {
       })
       .from(apiDefinitions)
       .innerJoin(projects, eq(apiDefinitions.projectId, projects.id))
-      .where(eq(apiDefinitions.userId, session.userId))
       .orderBy(desc(apiDefinitions.createdAt));
 
     return NextResponse.json({ success: true, data: { apis: rows } });

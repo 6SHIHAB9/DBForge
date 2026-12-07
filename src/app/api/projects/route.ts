@@ -40,7 +40,6 @@ export async function GET() {
       })
       .from(projects)
       .leftJoin(databaseConnections, eq(databaseConnections.projectId, projects.id))
-      .where(eq(projects.userId, session.userId))
       .orderBy(desc(projects.createdAt));
 
     return NextResponse.json({ success: true, data: { projects: userProjects } });

@@ -60,16 +60,10 @@ async function OverviewContent() {
     try {
       const db = getDb();
 
-      const [{ dbCount }] = await db
-        .select({ dbCount: count() })
-        .from(projects)
-        .where(eq(projects.userId, session.userId));
+      const [{ dbCount }] = await db.select({ dbCount: count() }).from(projects);
       totalDatabases = Number(dbCount ?? 0);
 
-      const [{ apiCount }] = await db
-        .select({ apiCount: count() })
-        .from(apiDefinitions)
-        .where(eq(apiDefinitions.userId, session.userId));
+      const [{ apiCount }] = await db.select({ apiCount: count() }).from(apiDefinitions);
       totalApis = Number(apiCount ?? 0);
 
       recentExecutions = await db
@@ -84,8 +78,6 @@ async function OverviewContent() {
           createdAt: apiExecutionLogs.createdAt,
         })
         .from(apiExecutionLogs)
-        .innerJoin(apiDefinitions, eq(apiExecutionLogs.apiId, apiDefinitions.id))
-        .where(eq(apiDefinitions.userId, session.userId))
         .orderBy(desc(apiExecutionLogs.createdAt))
         .limit(8);
 
@@ -99,7 +91,6 @@ async function OverviewContent() {
           createdAt: activityLogs.createdAt,
         })
         .from(activityLogs)
-        .where(eq(activityLogs.userId, session.userId))
         .orderBy(desc(activityLogs.createdAt))
         .limit(8);
     } catch (err) {

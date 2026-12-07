@@ -28,7 +28,6 @@ async function AuthenticatedDashboard({ children }: { children: React.ReactNode 
         })
         .from(projects)
         .leftJoin(databaseConnections, eq(databaseConnections.projectId, projects.id))
-        .where(eq(projects.userId, session.userId))
         .orderBy(desc(projects.createdAt));
     } catch {
       initialProjects = [];
@@ -37,7 +36,7 @@ async function AuthenticatedDashboard({ children }: { children: React.ReactNode 
 
   return (
     <DashboardShell
-      user={{ name: session.name, email: session.email }}
+      user={{ name: session.name, email: session.email, isAdmin: session.isAdmin }}
       initialProjects={initialProjects}
     >
       {children}

@@ -5,6 +5,7 @@ import {
   apiDefinitions,
   apiExecutionLogs,
   apiKeys,
+  users,
   type ParameterDefinition,
 } from "@/db/schema";
 import { hashApiKey } from "@/lib/crypto";
@@ -155,7 +156,8 @@ async function handleCustomApiRequest(
       userId: apiKeys.userId,
     })
     .from(apiKeys)
-    .where(and(eq(apiKeys.keyHash, keyHash), isNull(apiKeys.revokedAt)))
+    .innerJoin(users, eq(apiKeys.userId, users.id))
+    .where(and(eq(apiKeys.keyHash, keyHash), isNull(apiKeys.revokedAt), eq(users.isActive, true)))
     .limit(1);
 
   if (!apiKeyRecord) {
@@ -174,16 +176,11 @@ async function handleCustomApiRequest(
     .where(eq(apiKeys.id, apiKeyRecord.id))
     .catch(() => {});
 
-  // 2. Find matching API definition for this user & HTTP method
+  // 2. Find matching shared API definition by HTTP method & endpoint
   const candidates = await db
     .select()
     .from(apiDefinitions)
-    .where(
-      and(
-        eq(apiDefinitions.userId, apiKeyRecord.userId),
-        eq(apiDefinitions.method, method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE")
-      )
-    );
+    .where(eq(apiDefinitions.method, method as "GET" | "POST" | "PUT" | "PATCH" | "DELETE"));
 
   let matchedApi: (typeof candidates)[number] | null = null;
   let pathParams: Record<string, string> = {};

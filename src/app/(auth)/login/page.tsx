@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Database, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -102,13 +101,6 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
-
-        <p className="text-center text-xs text-zinc-500">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-emerald-400 hover:text-emerald-300 font-medium">
-            Create an account
-          </Link>
-        </p>
       </div>
     </div>
   );

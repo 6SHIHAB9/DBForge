@@ -50,6 +50,7 @@ export async function POST(request: Request) {
         email: users.email,
         name: users.name,
         passwordHash: users.passwordHash,
+        isActive: users.isActive,
       })
       .from(users)
       .where(eq(users.email, email))
@@ -62,6 +63,19 @@ export async function POST(request: Request) {
           error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password." },
         },
         { status: 401 }
+      );
+    }
+
+    if (!user.isActive) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "ACCOUNT_DISABLED",
+            message: "Your account has been disabled by an administrator.",
+          },
+        },
+        { status: 403 }
       );
     }
 

@@ -51,13 +51,11 @@ export async function GET() {
       })
       .from(projects)
       .leftJoin(databaseConnections, eq(databaseConnections.projectId, projects.id))
-      .where(eq(projects.userId, session.userId))
       .orderBy(desc(projects.createdAt));
 
     const [{ totalApis }] = await db
       .select({ totalApis: count() })
-      .from(apiDefinitions)
-      .where(eq(apiDefinitions.userId, session.userId));
+      .from(apiDefinitions);
 
     const recentExecutions = await db
       .select({
@@ -72,8 +70,6 @@ export async function GET() {
         createdAt: apiExecutionLogs.createdAt,
       })
       .from(apiExecutionLogs)
-      .innerJoin(apiDefinitions, eq(apiExecutionLogs.apiId, apiDefinitions.id))
-      .where(eq(apiDefinitions.userId, session.userId))
       .orderBy(desc(apiExecutionLogs.createdAt))
       .limit(10);
 
@@ -87,7 +83,6 @@ export async function GET() {
         createdAt: activityLogs.createdAt,
       })
       .from(activityLogs)
-      .where(eq(activityLogs.userId, session.userId))
       .orderBy(desc(activityLogs.createdAt))
       .limit(10);
 

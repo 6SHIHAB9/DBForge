@@ -80,7 +80,7 @@ async function handleUpdate(
     const [existing] = await db
       .select()
       .from(apiDefinitions)
-      .where(and(eq(apiDefinitions.id, apiId), eq(apiDefinitions.userId, session.userId)))
+      .where(eq(apiDefinitions.id, apiId))
       .limit(1);
 
     if (!existing) {
@@ -144,7 +144,7 @@ async function handleUpdate(
     const [updated] = await db
       .update(apiDefinitions)
       .set(updateValues)
-      .where(and(eq(apiDefinitions.id, apiId), eq(apiDefinitions.userId, session.userId)))
+      .where(eq(apiDefinitions.id, apiId))
       .returning();
 
     const [projRow] = await db
@@ -231,7 +231,7 @@ export async function DELETE(
 
     const [deleted] = await db
       .delete(apiDefinitions)
-      .where(and(eq(apiDefinitions.id, apiId), eq(apiDefinitions.userId, session.userId)))
+      .where(eq(apiDefinitions.id, apiId))
       .returning();
 
     if (!deleted) {

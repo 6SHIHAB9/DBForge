@@ -40,7 +40,7 @@ export async function GET(
         createdAt: queryHistory.createdAt,
       })
       .from(queryHistory)
-      .where(and(eq(queryHistory.projectId, projectId), eq(queryHistory.userId, session.userId)))
+      .where(eq(queryHistory.projectId, projectId))
       .orderBy(desc(queryHistory.createdAt))
       .limit(30);
 

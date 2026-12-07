@@ -39,9 +39,7 @@ export async function DELETE(
     }
 
     const db = getDb();
-    await db
-      .delete(projects)
-      .where(and(eq(projects.id, projectId), eq(projects.userId, session.userId)));
+    await db.delete(projects).where(eq(projects.id, projectId));
 
     await logActivity(
       session.userId,
